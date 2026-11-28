@@ -39,10 +39,22 @@
         <h2 class="h5 mb-0"><i class="bi bi-pencil"></i> Отображаемое имя</h2>
       </div>
       <div class="card-body">
-        {% if new_name %}
+        {% if new_name and not field_errors %}
           <div class="alert alert-success">
             <i class="bi bi-check-circle"></i> Имя успешно обновлено
           </div>
+        {% else %}
+        {% if field_errors %}
+          <div class="alert alert-danger">
+            <ul class="mb-0">
+              {% for field, errors in field_errors.items() %}
+                {% for error in errors %}
+                  <li>{{ error }}</li>
+                {% endfor %}
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
         {% endif %}
 
         <form method="post" action="{{ url_for('change_name_or_password') }}" novalidate>
