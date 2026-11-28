@@ -11,6 +11,7 @@ from starlette.responses import RedirectResponse, Response
 
 from app.database import get_db
 from app.dependencies import (
+    CsrfProtect,
     get_csrf_pair,
     get_project_with_access,
     get_project_with_access_with_admin,
@@ -21,7 +22,6 @@ from app.forms.delete import DeleteForm
 from app.forms.member import MemberForm
 from app.forms.project import ProjectForm
 from app.forms.tasks import TaskForm
-from app.main import CsrfProtect
 from app.models import Priority, Project, Status, User
 from app.services import admin_services as admin_service
 from app.services import permission_services as permission_service
@@ -424,6 +424,28 @@ def create_task(
     csrf_pair: tuple = Depends(get_csrf_pair),
 ):
     assignee_id = int(assignee_id) if assignee_id else None
+    if due_date != "" and not task_service.is_valid_date(due_date, "%Y-%m-%d"):
+        field_errors = {"due_date": ("Невалидный формат даты", )}
+        csrf_token, signed_token = csrf_pair
+        response = templates.TemplateResponse(
+            request,
+            "tasks/create.html",
+            {
+                "user": user,
+                "project": project,
+                "field_errors": field_errors,
+                "title": title,
+                "description": description,
+                "due_date": due_date,
+                "priority": priority,
+                "assignee_id": assignee_id,
+                "members": project_service.get_project_members(db, project),
+                "priorities": Priority,
+                "csrf_token": csrf_token,
+            },
+        )
+        csrf_protect.set_csrf_cookie(signed_token, response)
+        return response
     due_date = date.fromisoformat(due_date) if due_date else None
     if project is None:
         raise HTTPException(404, "Проект не найден")
@@ -458,6 +480,7 @@ def create_task(
                 "priorities": Priority,
                 "csrf_token": csrf_token,
             },
+            status_code=400
         )
         csrf_protect.set_csrf_cookie(signed_token, response)
         return response
