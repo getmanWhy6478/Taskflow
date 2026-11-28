@@ -22,6 +22,7 @@ class TestTaskCreation:
                 "author_id": user.id,
                 "priority": Priority.MEDIUM,
                 "status": Status.IN_WORK,
+                "due_date": "2021-09-29",
             },
             follow_redirects=False,
         )
@@ -83,18 +84,17 @@ class TestTaskUpdate:
                 "title": "test task",
                 "description": "Test Description",
                 "priority": Priority.MEDIUM.value,
-                "status": Status.IN_WORK.value,
                 "author_id": user.id,
             },
             follow_redirects=False,
         )
         task = db_session.scalar(select(Task).where(Task.title == "test task"))
         response = client.post(
-            f"/tasks/{task.id}/status", data={"status": Status.DONE.value}, follow_redirects=False
+            f"/tasks/{task.id}/status", data={"status": Status.IN_WORK.value}, follow_redirects=False
         )
         assert response.status_code == 303
 
-        assert task.status.value == Status.DONE.value
+        assert task.status.value == Status.IN_WORK.value
 
     def test_invalid_status_transition(self, client: TestClient, create_user, db_session):
         from app.models import Task

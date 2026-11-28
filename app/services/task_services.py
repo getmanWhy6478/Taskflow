@@ -71,3 +71,11 @@ def get_users_tasks(db: Session, user: User) -> list[Task]:
 def get_tasks_comments(db: Session, task: Task) -> list[Comment]:
     comments = select(Comment).where(Comment.task_id == task.id).order_by(asc(Comment.created_at))
     return list(db.scalars(comments))
+
+
+def is_valid_date(date_string, format_str):
+    try:
+        datetime.strptime(date_string, format_str)
+        return True
+    except ValueError:
+        return False

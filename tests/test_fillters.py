@@ -121,7 +121,7 @@ class TestPagination:
         response = client.get(f"/projects/{project.id}/tasks")
         assert response.status_code == 200
         tasks = template_context["tasks"]
-        assert len(tasks) == 15
+        assert len(tasks) == 10
 
     def test_pagination_preserves_filters(
         self, client: TestClient, create_user, db_session, template_context

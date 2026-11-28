@@ -2,8 +2,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.dependencies import get_csrf_pair, require_user
-from app.main import CsrfProtect
+from app.dependencies import CsrfProtect, get_csrf_pair, require_user
 from app.models.users import User
 from app.services import stats_service
 from app.services import task_services as task_service

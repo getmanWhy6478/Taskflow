@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -20,7 +20,7 @@ class ActivityLog(Base):
     target_type: Mapped[str] = mapped_column(String(50), nullable=True)
     target_id: Mapped[int] = mapped_column(Integer, nullable=True)
 
-    details: Mapped[str] = mapped_column(String(255))
+    details: Mapped[str] = mapped_column(Text)
 
     created_at: Mapped[datetime] = mapped_column(default=datetime.now())
 

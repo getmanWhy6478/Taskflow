@@ -46,7 +46,6 @@
                    name="name"
                    value="{{ name if name else project.name }}"
                    maxlength="100"
-                   required
                    autofocus>
             {% if field_errors.name %}
               <div class="invalid-feedback">{{ field_errors.name[0] }}</div>

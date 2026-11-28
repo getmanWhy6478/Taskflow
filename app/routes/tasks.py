@@ -8,15 +8,16 @@ from starlette.responses import RedirectResponse
 
 from app.database import get_db
 from app.dependencies import (
+    CsrfProtect,
     get_csrf_pair,
     get_task_with_access,
     get_task_with_access_with_admin,
     require_user,
     validate_csrf_token,
 )
+from app.forms import project
 from app.forms.comment import CommentForm
 from app.forms.tasks import TaskForm
-from app.main import CsrfProtect
 from app.models import Priority, Task, User
 from app.services import comment_services as comment_service
 from app.services import permission_services as permission_service
@@ -97,7 +98,7 @@ def edit_task(
     due_date: str = Form(""),
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
-    title: str = Form(...),
+    title: str = Form(""),
     description: str = Form(""),
     priority: Priority = Form(...),
     task: Task = Depends(get_task_with_access_with_admin),
@@ -105,8 +106,31 @@ def edit_task(
     csrf_protect: CsrfProtect = Depends(),
     csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    title = title.lower()
-    description = description.lower()
+    if due_date != "" and not task_service.is_valid_date(due_date, "%Y-%m-%d"):
+        field_errors = {"due_date": ("Невалидный формат даты",)}
+        csrf_token, signed_token = csrf_pair
+        project = project_services.get_project_by_id(db, task.project_id)
+        available_members = project_services.get_project_members(db, project)
+        response = templates.TemplateResponse(
+            request,
+            "tasks/edit.html",
+            {
+                "task": task,
+                "priorities": Priority,
+                "field_errors": field_errors,
+                "user": user,
+                "title": title,
+                "description": description,
+                "priority": priority,
+                "assignee_id": assignee_id,
+                "due_date": due_date,
+                "members": available_members,
+                "csrf_token": csrf_token,
+            },
+            status_code=400
+        )
+        csrf_protect.set_csrf_cookie(signed_token, response)
+        return response
     assignee_id = int(assignee_id) if assignee_id else None
     due_date = date.fromisoformat(due_date) if due_date else None
     if not permission_service.can_edit_task(user, task):
@@ -126,23 +150,31 @@ def edit_task(
             msg = error["msg"]
             field_errors.setdefault(field, []).append(msg)
         csrf_token, signed_token = csrf_pair
+        project = project_services.get_project_by_id(db, task.project_id)
+        available_members = project_services.get_project_members(db, project)
         response = templates.TemplateResponse(
             request,
             "tasks/edit.html",
             {
+                "task": task,
                 "field_errors": field_errors,
+                "priorities": Priority,
                 "user": user,
                 "title": title,
                 "description": description,
                 "priority": priority,
                 "assignee_id": assignee_id,
                 "due_date": due_date,
+                "members": available_members,
                 "csrf_token": csrf_token,
             },
         )
         csrf_protect.set_csrf_cookie(signed_token, response)
         return response
     task_service.update_task(db, task, form)
+    assignee_name = "Нет"
+    if db.get(User, assignee_id):
+        assignee_name = db.get(User, assignee_id).display_name
     log_activity(
         db,
         task.project.id,
@@ -151,7 +183,7 @@ def edit_task(
         "task",
         task.id,
         f"Задача {task.title} была изменена. Название: {title}, Приоритет: {priority},"
-        f" Назначенный: {db.get(User, assignee_id).display_name}, Выполнить до: {due_date}",
+        f" Назначенный: {assignee_name}, Выполнить до: {due_date}",
     )
     request.session["flash_message"] = "Задача успешно изменена"
     request.session["flash_type"] = "success"

@@ -5,10 +5,9 @@ from starlette.requests import Request
 from starlette.responses import RedirectResponse
 
 from app.database import get_db
-from app.dependencies import get_csrf_pair, require_user, validate_csrf_token
+from app.dependencies import CsrfProtect, get_csrf_pair, require_user, validate_csrf_token
 from app.forms.change_form import ChangeUser
 from app.forms.change_password_form import ChangePassword
-from app.main import CsrfProtect
 from app.models import User
 from app.services import auth_services, profile_services
 from app.templates.templates import templates
