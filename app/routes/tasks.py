@@ -15,6 +15,7 @@ from app.dependencies import (
     require_user,
     validate_csrf_token,
 )
+from app.forms import project
 from app.forms.comment import CommentForm
 from app.forms.tasks import TaskForm
 from app.models import Priority, Task, User
@@ -108,6 +109,8 @@ def edit_task(
     if due_date != "" and not task_service.is_valid_date(due_date, "%Y-%m-%d"):
         field_errors = {"due_date": ("Невалидный формат даты",)}
         csrf_token, signed_token = csrf_pair
+        project = project_services.get_project_by_id(db, task.project_id)
+        available_members = project_services.get_project_members(db, project)
         response = templates.TemplateResponse(
             request,
             "tasks/edit.html",
@@ -121,8 +124,10 @@ def edit_task(
                 "priority": priority,
                 "assignee_id": assignee_id,
                 "due_date": due_date,
+                "members": available_members,
                 "csrf_token": csrf_token,
             },
+            status_code=400
         )
         csrf_protect.set_csrf_cookie(signed_token, response)
         return response
@@ -145,6 +150,8 @@ def edit_task(
             msg = error["msg"]
             field_errors.setdefault(field, []).append(msg)
         csrf_token, signed_token = csrf_pair
+        project = project_services.get_project_by_id(db, task.project_id)
+        available_members = project_services.get_project_members(db, project)
         response = templates.TemplateResponse(
             request,
             "tasks/edit.html",
@@ -158,6 +165,7 @@ def edit_task(
                 "priority": priority,
                 "assignee_id": assignee_id,
                 "due_date": due_date,
+                "members": available_members,
                 "csrf_token": csrf_token,
             },
         )

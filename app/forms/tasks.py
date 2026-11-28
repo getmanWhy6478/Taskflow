@@ -6,7 +6,7 @@ from app.models.priority import Priority
 
 
 class TaskForm(BaseModel):
-    title: str = Field(min_length=1, max_length=200)
+    title: str = Field(min_length=1, max_length=100)
     description: str = ""
     priority: Priority = Priority.MEDIUM
     assignee_id: int | None = None

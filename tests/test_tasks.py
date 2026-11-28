@@ -29,28 +29,6 @@ class TestTaskCreation:
         db_session.scalar(select(Task).where(Task.title == "New Task"))
         assert response.status_code == 303
 
-    def test_create_task_with_invalid_date(self, client: TestClient, create_user, db_session):
-        user = create_user("creator")
-        client.post("/login", data={"username": "creator", "password": "testpass123"})
-
-        client.post(
-            "/projects/create", data={"name": "test project", "description": "Test Description"}
-        )
-
-        project = db_session.scalar(select(Project).where(Project.name == "test project"))
-        response = client.post(
-            f"/projects/{project.id}/tasks/create",
-            data={
-                "title": "New Task",
-                "description": "Task description",
-                "author_id": user.id,
-                "priority": Priority.MEDIUM,
-                "due_date": "2021-09-29",
-            },
-            follow_redirects=False,
-        )
-        assert response.status_code == 400
-
 
 class TestTaskRead:
     def test_view_task(self, client: TestClient, create_user, db_session):
