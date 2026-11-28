@@ -149,6 +149,16 @@ def get_csrf_config():
     return CsrfSettings()
 
 
+def get_csrf_pair(request: Request, csrf_protect: CsrfProtect = Depends()):
+    raw = request.session.get("csrf_raw")
+    signed = request.session.get("csrf_signed")
+    if not raw or not signed or "csrf_token" not in request.cookies:
+        raw, signed = csrf_protect.generate_csrf_tokens()
+        request.session["csrf_raw"] = raw
+        request.session["csrf_signed"] = signed
+    return raw, signed
+
+
 async def validate_csrf_token(request: Request, csrf_protect: CsrfProtect = Depends()):
     form = await request.form()
     csrf_token = form.get("csrf_token")

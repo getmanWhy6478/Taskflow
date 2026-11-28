@@ -1,8 +1,6 @@
 from pwdlib import PasswordHash
-from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.config import settings
 from app.forms.register import RegisterForm
 from app.models import User
 
@@ -30,7 +28,7 @@ def add_user(form: RegisterForm, db: Session, hashed_password: str) -> None:
     return
 
 
-def is_user_already_registered(db: Session, form: RegisterForm) -> bool|str:
+def is_user_already_registered(db: Session, form: RegisterForm) -> bool | str:
     if db.query(User).filter_by(username=form.username).first() is not None:
         return "Username already in use."
     elif db.query(User).filter_by(email=form.email).first() is not None:

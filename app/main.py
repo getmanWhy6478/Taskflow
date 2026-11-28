@@ -1,10 +1,9 @@
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi_csrf_protect import CsrfProtect
 from fastapi_csrf_protect.exceptions import CsrfProtectError
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -39,14 +38,6 @@ app.add_middleware(
 @app.exception_handler(CsrfProtectError)
 def csrf_validation_error(request: Request, exc: CsrfProtectError):
     return HTTPException(status_code=400, detail={"detail": "CSRF token mismatch"})
-
-
-@app.get("/get-csrf-token")
-def get_csrf_token(csrf_protect: CsrfProtect = Depends()):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
-    response = JSONResponse(content={"csrf_token": csrf_token})
-    csrf_protect.set_csrf_cookie(signed_token, response)
-    return response
 
 
 app.include_router(auth_router)

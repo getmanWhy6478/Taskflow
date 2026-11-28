@@ -67,7 +67,7 @@ def get_project_tasks(
     sort_by: str,
     search: str,
     page: int,
-    tasks_per_page: int
+    tasks_per_page: int,
 ) -> tuple[list[Task], int, int]:
     found = select(Task).where(Task.project_id == p_id)
 
@@ -110,7 +110,6 @@ def get_project_tasks(
     total_pages = 0
     if tasks_per_page > 0:
         total_pages = max(1, (total_count + tasks_per_page - 1) // tasks_per_page)
-
 
     return list(db.scalars(found)), total_count, total_pages
 

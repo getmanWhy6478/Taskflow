@@ -4,7 +4,7 @@ from starlette.requests import Request
 from starlette.responses import RedirectResponse
 
 from app.database import get_db
-from app.dependencies import require_admin, validate_csrf_token
+from app.dependencies import get_csrf_pair, require_admin, validate_csrf_token
 from app.main import CsrfProtect
 from app.models.users import User
 from app.services import admin_services as admin_service
@@ -19,8 +19,9 @@ def get_users(
     db: Session = Depends(get_db),
     user: User = Depends(require_admin),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     users = admin_service.get_all_users(db)
     flash_message = request.session.pop("flash_message", None)
     flash_type = request.session.pop("flash_type", "success")
@@ -88,11 +89,15 @@ def make_user_admin(
     if u_id == user.id:
         raise HTTPException(400, "Нельзя заблокировать самого себя")
     if action == "make_admin":
-        request.session["flash_message"] = f"Пользователь {user.display_name} теперь имеет права администратора"
+        request.session["flash_message"] = (
+            f"Пользователь {user.display_name} теперь имеет права администратора"
+        )
         request.session["flash_type"] = "success"
         admin_service.admin_user(db, user_changed)
     else:
-        request.session["flash_message"] = f"Пользователь {user.display_name} теперь не имеет прав администратора"
+        request.session["flash_message"] = (
+            f"Пользователь {user.display_name} теперь не имеет прав администратора"
+        )
         request.session["flash_type"] = "success"
         admin_service.unadmin_user(db, user_changed)
     return RedirectResponse(url="/admin/users", status_code=303)
