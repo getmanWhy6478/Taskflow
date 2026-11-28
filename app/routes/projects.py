@@ -84,7 +84,7 @@ def create_project_page(
 def create_project(
     request: Request,
     user: User = Depends(require_user),
-    name: str = Form(...),
+    name: str = Form(""),
     description: str = Form(""),
     db: Session = Depends(get_db),
     _: None = Depends(validate_csrf_token),
@@ -105,7 +105,7 @@ def create_project(
             "projects/create.html",
             {
                 "user": user,
-                "fields_errors": field_errors,
+                "field_errors": field_errors,
                 "name": name,
                 "description": description,
                 "csrf_token": csrf_token,
@@ -194,7 +194,7 @@ def edit_project(
     request: Request,
     p_id: int,
     user: User = Depends(require_user),
-    name: str = Form(...),
+    name: str = Form(""),
     description: str = Form(""),
     db: Session = Depends(get_db),
     project: Project = Depends(get_project_with_access),
@@ -411,7 +411,7 @@ def create_task_page(
 def create_task(
     request: Request,
     p_id: int,
-    title: str = Form(...),
+    title: str = Form(""),
     description: str = Form(""),
     priority: Priority = Form(default=Priority.MEDIUM),
     assignee_id: str = Form(""),

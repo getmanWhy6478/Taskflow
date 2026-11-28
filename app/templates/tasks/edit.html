@@ -47,7 +47,6 @@
                    name="title" 
                    value="{{ title if title else task.title }}"
                    maxlength="100"
-                   required 
                    autofocus>
             {% if field_errors.title %}
               <div class="invalid-feedback">{{ field_errors.title[0] }}</div>

@@ -43,12 +43,11 @@
                    name="name"
                    value="{{ name if name else '' }}"
                    maxlength="100"
-                   required
                    autofocus>
             {% if field_errors.name %}
               <div class="invalid-feedback">{{ field_errors.name[0] }}</div>
             {% endif %}
-            <div class="form-text">От 3 до 100 символов</div>
+            <div class="form-text">От 1 до 100 символов</div>
           </div>
 
           <div class="mb-4">

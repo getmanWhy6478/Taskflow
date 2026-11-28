@@ -98,7 +98,7 @@ def edit_task(
     due_date: str = Form(""),
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
-    title: str = Form(...),
+    title: str = Form(""),
     description: str = Form(""),
     priority: Priority = Form(...),
     task: Task = Depends(get_task_with_access_with_admin),
