@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.forms.change_form import ChangeUser
@@ -21,3 +22,6 @@ def change_password(db: Session, user: User, form: ChangePassword) -> None:
     db.commit()
     db.refresh(user)
     return
+
+def check_uniqueness(db: Session, name: str) -> bool:
+    return name in db.scalars(select(User.display_name))
