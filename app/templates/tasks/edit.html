@@ -68,7 +68,7 @@
             <input  type="date" class="form-control"
                     id="due_date"
                     name="due_date"
-                    value="{{ due_date if due_date else '' }}">
+                    value="{{ due_date if due_date else task.due_date }}">
             </div>
             <div class="col-md-4">
               <label for="priority" class="form-label">Приоритет</label>

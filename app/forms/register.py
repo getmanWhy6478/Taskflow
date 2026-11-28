@@ -1,6 +1,6 @@
 import re
 
-from pydantic import BaseModel, Field, field_validator, EmailStr
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class RegisterForm(BaseModel):

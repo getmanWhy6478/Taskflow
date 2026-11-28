@@ -5,12 +5,12 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.database import Base, get_db
+from app.dependencies import validate_csrf_token
 from app.main import app
 from app.models import Priority, Project, Status, Task
 from app.models.users import User
 from app.services.auth_services import hash_password
 from app.templates.templates import templates
-from app.dependencies import validate_csrf_token
 
 TEST_DATABASE_URL = "sqlite:///:memory:"
 engine = create_engine(
@@ -22,6 +22,7 @@ TestingSessionLocal = sessionmaker(bind=engine)
 
 Base.engine = engine
 Base.SessionLocal = TestingSessionLocal
+
 
 async def mock_validate_csrf():
     pass

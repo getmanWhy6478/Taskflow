@@ -19,6 +19,7 @@
         {% endif %}
 
         <form method="post" action="{{ url_for('register_user') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <div class="mb-3">
             <label for="username" class="form-label">Логин</label>
             <input type="text" class="form-control {%if field_errors.username%} is-invalid {%endif%}" id="username"

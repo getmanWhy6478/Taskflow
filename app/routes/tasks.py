@@ -8,6 +8,7 @@ from starlette.responses import RedirectResponse
 
 from app.database import get_db
 from app.dependencies import (
+    get_csrf_pair,
     get_task_with_access,
     get_task_with_access_with_admin,
     require_user,
@@ -16,7 +17,7 @@ from app.dependencies import (
 from app.forms.comment import CommentForm
 from app.forms.tasks import TaskForm
 from app.main import CsrfProtect
-from app.models import Priority, Status, Task, User
+from app.models import Priority, Task, User
 from app.services import comment_services as comment_service
 from app.services import permission_services as permission_service
 from app.services import project_services as project_services
@@ -35,8 +36,9 @@ def get_task(
     user: User = Depends(require_user),
     task: Task = Depends(get_task_with_access_with_admin),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     comments = task_service.get_tasks_comments(db, task)
     flash_message = request.session.pop("flash_message", None)
     flash_type = request.session.pop("flash_type", "success")
@@ -64,8 +66,9 @@ def edit_task_page(
     user: User = Depends(require_user),
     task: Task = Depends(get_task_with_access_with_admin),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     if not permission_service.can_edit_task(user, task):
         raise HTTPException(status_code=403, detail="Нет прав")
     project = project_services.get_project_by_id(db, task.project_id)
@@ -100,6 +103,7 @@ def edit_task(
     task: Task = Depends(get_task_with_access_with_admin),
     _: None = Depends(validate_csrf_token),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
     title = title.lower()
     description = description.lower()
@@ -121,7 +125,7 @@ def edit_task(
             field = error["loc"][0]
             msg = error["msg"]
             field_errors.setdefault(field, []).append(msg)
-        csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+        csrf_token, signed_token = csrf_pair
         response = templates.TemplateResponse(
             request,
             "tasks/edit.html",

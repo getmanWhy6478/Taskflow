@@ -1,7 +1,10 @@
 import argparse
+
+from sqlalchemy import or_, select
+
 from app.database import SessionLocal
 from app.models import User
-from sqlalchemy import or_, select
+
 
 def main():
     parser = argparse.ArgumentParser(description="Назначить пользователя администратором")
@@ -10,7 +13,11 @@ def main():
 
     db = SessionLocal()
     try:
-        user = db.scalar(select(User).where(or_(User.email == args.email_or_username, User.username == args.email_or_username)))
+        user = db.scalar(
+            select(User).where(
+                or_(User.email == args.email_or_username, User.username == args.email_or_username)
+            )
+        )
         if not user:
             print(f"Пользователь {args.email_or_username} не найден")
             return
@@ -20,6 +27,7 @@ def main():
         print(f"Пользователь {args.email_or_username} теперь администратор")
     finally:
         db.close()
+
 
 if __name__ == "__main__":
     main()

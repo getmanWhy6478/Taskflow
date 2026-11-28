@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import select, desc, asc
+from sqlalchemy import asc, desc, select
 from sqlalchemy.orm import Session
 
 from app.forms.tasks import TaskForm
@@ -57,7 +57,9 @@ def delete_task(db: Session, task: Task) -> None:
 
 
 def get_recent_tasks(db: Session, user: User, limit: int) -> list[Task]:
-    tasks = select(Task).where(Task.assignee_id == user.id).order_by(desc(Task.created_at)).limit(limit)
+    tasks = (
+        select(Task).where(Task.assignee_id == user.id).order_by(desc(Task.created_at)).limit(limit)
+    )
     return list(db.scalars(tasks))
 
 

@@ -5,7 +5,7 @@ from starlette.requests import Request
 from starlette.responses import RedirectResponse
 
 from app.database import get_db
-from app.dependencies import require_user, validate_csrf_token
+from app.dependencies import get_csrf_pair, require_user, validate_csrf_token
 from app.forms.change_form import ChangeUser
 from app.forms.change_password_form import ChangePassword
 from app.main import CsrfProtect
@@ -18,9 +18,12 @@ router = APIRouter(prefix="/profile", tags=["profile"])
 
 @router.get("")
 def profile(
-    request: Request, user: User = Depends(require_user), csrf_protect: CsrfProtect = Depends()
+    request: Request,
+    user: User = Depends(require_user),
+    csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     flash_message = request.session.pop("flash_message", None)
     flash_type = request.session.pop("flash_type", "success")
     response = templates.TemplateResponse(
@@ -51,6 +54,7 @@ def change_name_or_password(
     current_password=Form(""),
     _: None = Depends(validate_csrf_token),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
     if action == "change_name":
         try:
@@ -61,7 +65,7 @@ def change_name_or_password(
                 field = error["loc"][0]
                 message = error["msg"]
                 field_errors.setdefault(field, []).append(message)
-            csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+            csrf_token, signed_token = csrf_pair
             response = templates.TemplateResponse(
                 request,
                 "profile.html",
@@ -91,7 +95,7 @@ def change_name_or_password(
             password_errors["current_password"] = "Неверный текущий пароль"
 
         if password_errors:
-            csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+            csrf_token, signed_token = csrf_pair
             response = templates.TemplateResponse(
                 request,
                 "profile.html",
@@ -112,7 +116,7 @@ def change_name_or_password(
                 field = error["loc"][0]
                 message = error["msg"]
                 field_errors.setdefault(field, []).append(message)
-            csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+            csrf_token, signed_token = csrf_pair
             response = templates.TemplateResponse(
                 request,
                 "profile.html",

@@ -11,6 +11,7 @@ from starlette.responses import RedirectResponse, Response
 
 from app.database import get_db
 from app.dependencies import (
+    get_csrf_pair,
     get_project_with_access,
     get_project_with_access_with_admin,
     require_user,
@@ -40,8 +41,9 @@ def get_projects(
     db: Session = Depends(get_db),
     user: User = Depends(require_user),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     projects = project_service.get_all_projects(db, user)
     flash_message = request.session.pop("flash_message", None)
     flash_type = request.session.pop("flash_type", "success")
@@ -63,9 +65,12 @@ def get_projects(
 
 @router.get("/create")
 def create_project_page(
-    request: Request, user: User = Depends(require_user), csrf_protect: CsrfProtect = Depends()
+    request: Request,
+    user: User = Depends(require_user),
+    csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     response = templates.TemplateResponse(
         request,
         "projects/create.html",
@@ -84,6 +89,7 @@ def create_project(
     db: Session = Depends(get_db),
     _: None = Depends(validate_csrf_token),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
     try:
         form = ProjectForm(name=name, description=description)
@@ -93,7 +99,7 @@ def create_project(
             field = error["loc"][0]
             message = error["msg"]
             field_errors.setdefault(field, []).append(message)
-        csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+        csrf_token, signed_token = csrf_pair
         response = templates.TemplateResponse(
             request,
             "projects/create.html",
@@ -133,8 +139,9 @@ def get_project_by_id(
     user: User = Depends(require_user),
     project: Project = Depends(get_project_with_access_with_admin),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     all_users = admin_service.get_all_users(db)
     available_users = project_service.get_available_users(db, p_id, all_users)
     tasks, task_count, _ = project_service.get_project_tasks(db, p_id, "", "", "", "", "", "", 1, 0)
@@ -168,8 +175,9 @@ def edit_project_page(
     user: User = Depends(require_user),
     project: Project = Depends(get_project_with_access),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     if not permission_service.can_edit_project(user, project):
         raise HTTPException(status_code=403, detail="Нет прав")
     response = templates.TemplateResponse(
@@ -192,9 +200,8 @@ def edit_project(
     project: Project = Depends(get_project_with_access),
     _: None = Depends(validate_csrf_token),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    name = name.lower()
-    description = description.lower()
     if not permission_service.can_edit_project(user, project):
         raise HTTPException(status_code=403, detail="Нет прав")
     try:
@@ -205,7 +212,7 @@ def edit_project(
             field = error["loc"][0]
             message = error["msg"]
             field_errors.setdefault(field, []).append(message)
-        csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+        csrf_token, signed_token = csrf_pair
         response = templates.TemplateResponse(
             request,
             "projects/edit.html",
@@ -315,8 +322,9 @@ def get_project_tasks(
     search: str = Query(""),
     page: int = Query(1, ge=1),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     flash_message = request.session.pop("flash_message", None)
     flash_type = request.session.pop("flash_type", "success")
     filters = {
@@ -336,7 +344,6 @@ def get_project_tasks(
         "В работе": [],
         "Выполнена": [],
     }
-
 
     for task in tasks:
         status_name = task.status.value
@@ -365,7 +372,7 @@ def get_project_tasks(
             "sort_order": sort_order,
             "tasks_per_page": TASKS_PER_PAGE,
             "total_pages": total_pages,
-            "page": page
+            "page": page,
         },
     )
     csrf_protect.set_csrf_cookie(signed_token, response)
@@ -380,8 +387,9 @@ def create_task_page(
     user: User = Depends(require_user),
     project: Project = Depends(get_project_with_access),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
-    csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+    csrf_token, signed_token = csrf_pair
     response = templates.TemplateResponse(
         request,
         "tasks/create.html",
@@ -413,6 +421,7 @@ def create_task(
     project: Project = Depends(get_project_with_access),
     _: None = Depends(validate_csrf_token),
     csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
     assignee_id = int(assignee_id) if assignee_id else None
     due_date = date.fromisoformat(due_date) if due_date else None
@@ -432,7 +441,7 @@ def create_task(
             field = error["loc"][0]
             message = error["msg"]
             fields_errors.setdefault(field, []).append(message)
-        csrf_token, signed_token = csrf_protect.generate_csrf_tokens()
+        csrf_token, signed_token = csrf_pair
         response = templates.TemplateResponse(
             request,
             "tasks/create.html",
@@ -484,13 +493,13 @@ def export_tasks_csv(
     search: str = Query(""),
     db: Session = Depends(get_db),
     user: User = Depends(require_user),
-    project=Depends(get_project_with_access),
+    project: Project = Depends(get_project_with_access),
 ):
     if not project:
         raise HTTPException(404, "Проект не найден")
 
     tasks, task_count, _ = project_service.get_project_tasks(
-        db, p_id, status, priority, filter_member, sort_order, sort_by, search
+        db, p_id, status, priority, filter_member, sort_order, sort_by, search, 1, 0
     )
 
     # Генерируем CSV
