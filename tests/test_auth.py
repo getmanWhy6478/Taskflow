@@ -4,7 +4,7 @@ from starlette.testclient import TestClient
 class TestRegistration:
     def test_register_success(self, client: TestClient):
         response = client.post(
-            "/register",
+            "/auth/register",
             data={
                 "username": "newuser",
                 "email": "new@test.com",
@@ -18,7 +18,7 @@ class TestRegistration:
     def test_register_duplicate_username(self, client: TestClient, create_user):
         create_user("existing_user")
         response = client.post(
-            "/register",
+            "/auth/register",
             data={
                 "username": "existing_user",
                 "email": "another@test.com",
@@ -30,7 +30,7 @@ class TestRegistration:
 
     def test_register_short_password(self, client: TestClient):
         response = client.post(
-            "/register",
+            "/auth/register",
             data={
                 "username": "testuser",
                 "email": "test@test.com",
@@ -45,7 +45,7 @@ class TestLogin:
     def test_login_success(self, client: TestClient, create_user):
         create_user("alice", "password123")
         response = client.post(
-            "/login",
+            "/auth/login",
             data={
                 "username": "alice",
                 "password": "password123",
@@ -57,7 +57,7 @@ class TestLogin:
     def test_login_wrong_password(self, client: TestClient, create_user):
         create_user("bob", "correct_password")
         response = client.post(
-            "/login",
+            "/auth/login",
             data={
                 "username": "bob",
                 "password": "wrong_password",
@@ -71,7 +71,7 @@ class TestLogin:
         db_session.commit()
 
         response = client.post(
-            "/login",
+            "/auth/login",
             data={
                 "username": "blocked_user",
                 "password": "testpass123",

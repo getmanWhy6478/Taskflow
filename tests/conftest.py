@@ -1,3 +1,6 @@
+import string
+import random
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -84,6 +87,9 @@ def client(db_session):
 
     app.dependency_overrides.clear()
 
+def generate_random_string(length):
+    characters = string.ascii_letters + string.digits
+    return ''.join(random.choices(characters, k=length))
 
 @pytest.fixture
 def create_user(db_session: Session):
@@ -93,10 +99,11 @@ def create_user(db_session: Session):
         is_admin: bool = False,
         is_banned: bool = False,
     ):
+        unique_email = f"{username}_{random.randint(1000, 9999)}@test.com"
         user = User(
             username=username,
-            email=f"{username}@test.com",
-            display_name=username,
+            email=unique_email,
+            display_name=generate_random_string(27),
             password_hash=hash_password(password),
             is_admin=is_admin,
             is_banned=is_banned,

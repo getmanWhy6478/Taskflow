@@ -19,7 +19,7 @@ class TestProjectPermissions:
     def test_member_can_view_project(self, client: TestClient, create_user, db_session):
         create_user("member")
 
-        client.post("/login", data={"username": "member", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "member", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -38,7 +38,7 @@ class TestProjectPermissions:
         project = create_project("Private Project", owner.id)
 
         client.post(
-            "/login",
+            "/auth/login",
             data={"username": "outsider", "password": "testpass123"},
             follow_redirects=False,
         )
@@ -51,7 +51,7 @@ class TestProjectPermissions:
         create_user("member")
         project = create_project("test project", owner.id)
 
-        client.post("/login", data={"username": "member", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "member", "password": "testpass123"})
 
         response = client.post(f"/projects/{project.id}/delete")
         assert response.status_code in [403, 404]
@@ -60,14 +60,14 @@ class TestProjectPermissions:
 class TestAdminPermissions:
     def test_admin_can_access_admin_panel(self, client: TestClient, create_user):
         create_user("admin", is_admin=True)
-        client.post("/login", data={"username": "admin", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.get("/admin/users")
         assert response.status_code == 200
 
     def test_regular_user_cannot_access_admin_panel(self, client: TestClient, create_user):
         create_user("regular_user")
-        client.post("/login", data={"username": "regular_user", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "regular_user", "password": "testpass123"})
 
         response = client.get("/admin/users")
         assert response.status_code == 403
