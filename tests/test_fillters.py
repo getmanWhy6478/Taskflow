@@ -9,7 +9,7 @@ class TestTaskFiltering:
 
         user = create_user("member")
 
-        client.post("/login", data={"username": "member", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "member", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -42,7 +42,7 @@ class TestTaskFiltering:
 
         user = create_user("member")
 
-        client.post("/login", data={"username": "member", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "member", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -75,7 +75,7 @@ class TestTaskSearch:
 
         user = create_user("member")
 
-        client.post("/login", data={"username": "member", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "member", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -88,7 +88,7 @@ class TestTaskSearch:
         db_session.add_all([task1, task2])
         db_session.commit()
 
-        client.post("/login", data={"username": "searcher", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "searcher", "password": "testpass123"})
         response = client.get(f"/projects/{project.id}/tasks?search=George")
         assert response.status_code == 200
         tasks = template_context["tasks"]
@@ -104,7 +104,7 @@ class TestPagination:
 
         user = create_user("member")
 
-        client.post("/login", data={"username": "member", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "member", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -117,7 +117,7 @@ class TestPagination:
             db_session.add(task)
         db_session.commit()
 
-        client.post("/login", data={"username": "pager", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "pager", "password": "testpass123"})
         response = client.get(f"/projects/{project.id}/tasks")
         assert response.status_code == 200
         tasks = template_context["tasks"]
@@ -129,7 +129,7 @@ class TestPagination:
 
         user = create_user("member")
 
-        client.post("/login", data={"username": "member", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "member", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}

@@ -9,7 +9,7 @@ class TestCommentCreation:
 
         user = create_user("commenter")
 
-        client.post("/login", data={"username": "commenter", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "commenter", "password": "testpass123"})
 
         client.post(
             "/projects/create",
@@ -42,7 +42,7 @@ class TestCommentRead:
 
         user = create_user("commenter")
 
-        client.post("/login", data={"username": "commenter", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "commenter", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -75,7 +75,7 @@ class TestCommentDelete:
 
         user = create_user("commenter")
 
-        client.post("/login", data={"username": "commenter", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "commenter", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -110,7 +110,7 @@ class TestCommentDelete:
         from app.models import Comment
 
         owner = create_user("owner")
-        client.post("/login", data={"username": "owner", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "owner", "password": "testpass123"})
         create_user("outsider")
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -136,7 +136,7 @@ class TestCommentDelete:
         )
         comment = db_session.scalar(select(Comment).where(Comment.body == "Great task!"))
 
-        client.post("/login", data={"username": "outsider", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "outsider", "password": "testpass123"})
         response = client.post(f"/comments/{comment.id}/delete", follow_redirects=False)
 
         assert response.status_code == 403

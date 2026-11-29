@@ -7,7 +7,7 @@ from app.models import User
 class TestProfileView:
     def test_view_profile(self, client: TestClient, create_user, db_session):
         create_user("viewer")
-        client.post("/login", data={"username": "viewer", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "viewer", "password": "testpass123"})
 
         response = client.get("/profile")
         assert response.status_code == 200
@@ -20,7 +20,7 @@ class TestProfileView:
 class TestProfileNameChange:
     def test_change_name_success(self, client: TestClient, create_user, db_session):
         create_user("old_name")
-        client.post("/login", data={"username": "old_name", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "old_name", "password": "testpass123"})
 
         response = client.post(
             "/profile",
@@ -52,7 +52,7 @@ class TestProfileNameChange:
 class TestProfilePasswordChange:
     def test_change_password_success(self, client: TestClient, create_user, db_session):
         create_user("password_changer")
-        client.post("/login", data={"username": "password_changer", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "password_changer", "password": "testpass123"})
 
         response = client.post(
             "/profile",
@@ -69,7 +69,7 @@ class TestProfilePasswordChange:
 
     def test_change_password_empty_fields(self, client: TestClient, create_user, db_session):
         create_user("empty_fields")
-        client.post("/login", data={"username": "empty_fields", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "empty_fields", "password": "testpass123"})
 
         response = client.post(
             "/profile",
@@ -87,7 +87,7 @@ class TestProfilePasswordChange:
 
     def test_change_password_mismatch(self, client: TestClient, create_user, db_session):
         create_user("mismatch")
-        client.post("/login", data={"username": "mismatch", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "mismatch", "password": "testpass123"})
 
         response = client.post(
             "/profile",
@@ -104,7 +104,7 @@ class TestProfilePasswordChange:
 
     def test_change_password_wrong_current(self, client: TestClient, create_user, db_session):
         create_user("wrong_current")
-        client.post("/login", data={"username": "wrong_current", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "wrong_current", "password": "testpass123"})
 
         response = client.post(
             "/profile",

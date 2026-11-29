@@ -42,38 +42,26 @@ def get_users(
 
 
 @router.post("/users/{u_id}/toggle-active")
-def ban_user(
+def manage_user(
     request: Request,
     u_id: int,
     db: Session = Depends(get_db),
     user: User = Depends(require_admin),
     _: None = Depends(validate_csrf_token),
+    action: str = Form(...),
 ):
     user_changed = db.get(User, u_id)
     if u_id == user.id:
         raise HTTPException(400, "Нельзя заблокировать самого себя")
-    admin_service.ban_user(db, user_changed)
-    request.session["flash_message"] = "Пользователь забанен"
-    request.session["flash_type"] = "success"
+    if action == "ban":
+        admin_service.ban_user(db, user_changed)
+        request.session["flash_message"] = "Пользователь забанен"
+        request.session["flash_type"] = "success"
+    elif action == "unban":
+        admin_service.unban_user(db, user_changed)
+        request.session["flash_message"] = "Пользователь разбанен"
+        request.session["flash_type"] = "success"
     return RedirectResponse(url="/admin/users", status_code=303)
-
-
-@router.post("/users/{u_id}/toggle-active/unblock")
-def unban_user(
-    request: Request,
-    u_id: int,
-    db: Session = Depends(get_db),
-    user: User = Depends(require_admin),
-    _: None = Depends(validate_csrf_token),
-):
-    user_changed = db.get(User, u_id)
-    if u_id == user.id:
-        raise HTTPException(400, "Нельзя заблокировать самого себя")
-    admin_service.unban_user(db, user_changed)
-    request.session["flash_message"] = "Пользователь разбанен"
-    request.session["flash_type"] = "success"
-    return RedirectResponse(url="/admin/users", status_code=303)
-
 
 @router.post("/users/{u_id}/toggle-admin")
 def make_user_admin(

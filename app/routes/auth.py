@@ -16,7 +16,7 @@ from app.services import search_services as search_service
 from app.services.auth_services import hash_password
 from app.templates.templates import templates
 
-router = APIRouter(tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.get("/register")
@@ -180,7 +180,7 @@ def logout(
     csrf_pair: tuple = Depends(get_csrf_pair),
 ):
     csrf_token, signed_token = csrf_pair
-    response = RedirectResponse("/login", status_code=303)
+    response = RedirectResponse("/auth/login", status_code=303)
     csrf_protect.set_csrf_cookie(signed_token, response)
     request.session.clear()
     return response

@@ -7,7 +7,7 @@ from app.models import Priority, Project, Status, Task
 class TestTaskCreation:
     def test_create_task_success(self, client: TestClient, create_user, db_session):
         user = create_user("creator")
-        client.post("/login", data={"username": "creator", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "creator", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -36,7 +36,7 @@ class TestTaskRead:
 
         user = create_user("viewer")
 
-        client.post("/login", data={"username": "viewer", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "viewer", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -70,7 +70,7 @@ class TestTaskUpdate:
 
         user = create_user("viewer")
 
-        client.post("/login", data={"username": "viewer", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "viewer", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -101,7 +101,7 @@ class TestTaskUpdate:
 
         user = create_user("updater")
 
-        client.post("/login", data={"username": "updater", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "updater", "password": "testpass123"})
 
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
@@ -132,7 +132,7 @@ class TestTaskDelete:
 
         user = create_user("deleter")
 
-        client.post("/login", data={"username": "deleter", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "deleter", "password": "testpass123"})
         client.post(
             "/projects/create", data={"name": "test project", "description": "Test Description"}
         )

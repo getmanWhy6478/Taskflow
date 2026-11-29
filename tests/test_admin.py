@@ -9,7 +9,7 @@ class TestAdminUsersView:
         create_user("admin", is_admin=True)
         create_user("regular_user")
 
-        client.post("/login", data={"username": "admin", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.get("/admin/users")
         assert response.status_code == 200
@@ -23,7 +23,7 @@ class TestAdminUsersView:
     def test_regular_user_cannot_view_users(self, client: TestClient, create_user, db_session):
         create_user("regular", is_admin=False)
 
-        client.post("/login", data={"username": "regular", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "regular", "password": "testpass123"})
 
         response = client.get("/admin/users")
         assert response.status_code == 403
@@ -34,7 +34,7 @@ class TestBanUser:
         create_user("admin", is_admin=True)
         target = create_user("target")
 
-        client.post("/login", data={"username": "admin", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.post(
             f"/admin/users/{target.id}/toggle-active",
@@ -49,7 +49,7 @@ class TestBanUser:
     def test_admin_cannot_ban_himself(self, client: TestClient, create_user, db_session):
         admin = create_user("admin", is_admin=True)
 
-        client.post("/login", data={"username": "admin", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.post(
             f"/admin/users/{admin.id}/toggle-active",
@@ -71,7 +71,7 @@ class TestBanUser:
         create_user("regular", is_admin=False)
         target = create_user("target")
 
-        client.post("/login", data={"username": "regular", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "regular", "password": "testpass123"})
 
         response = client.post(
             f"/admin/users/{target.id}/toggle-active",
@@ -84,7 +84,7 @@ class TestUnbanUser:
         create_user("admin", is_admin=True)
         target = create_user("target", is_banned=True)
 
-        client.post("/login", data={"username": "admin", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.post(
             f"/admin/users/{target.id}/toggle-active/unblock",
@@ -112,7 +112,7 @@ class TestMakeAdmin:
         create_user("admin", is_admin=True)
         target = create_user("target", is_admin=False)
 
-        client.post("/login", data={"username": "admin", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.post(
             f"/admin/users/{target.id}/toggle-admin",
@@ -129,7 +129,7 @@ class TestMakeAdmin:
         create_user("admin", is_admin=True)
         target = create_user("target", is_admin=True)
 
-        client.post("/login", data={"username": "admin", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.post(
             f"/admin/users/{target.id}/toggle-admin",
@@ -145,7 +145,7 @@ class TestMakeAdmin:
     def test_admin_cannot_change_himself(self, client: TestClient, create_user, db_session):
         admin = create_user("admin", is_admin=True)
 
-        client.post("/login", data={"username": "admin", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.post(
             f"/admin/users/{admin.id}/toggle-admin",
@@ -171,7 +171,7 @@ class TestMakeAdmin:
         create_user("regular", is_admin=False)
         target = create_user("target", is_admin=False)
 
-        client.post("/login", data={"username": "regular", "password": "testpass123"})
+        client.post("/auth/login", data={"username": "regular", "password": "testpass123"})
 
         response = client.post(
             f"/admin/users/{target.id}/toggle-admin",
