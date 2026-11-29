@@ -301,6 +301,7 @@ def manage_member(
                     "user_search": user_search,
                     "user_search_delete": None,
                     "role": role,
+                    "removable_members": project.members,
                     "csrf_token": csrf_token,
                     "flash_message": flask_message,
                     "flash_type": flash_type,
@@ -338,6 +339,7 @@ def manage_member(
                         db, p_id, admin_service.get_all_users(db)
                     ),
                     "field_errors": field_errors,
+                    "removable_members": project.members,
                     "user_search": user_search,
                     "user_search_delete": None,
                     "role": role,

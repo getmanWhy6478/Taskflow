@@ -41,7 +41,7 @@
                    id="title" 
                    name="title" 
                    value="{{ title if title else '' }}"
-                   maxlength="100"
+                   maxlength="150"
                    autofocus>
             {% if field_errors.title %}
               <div class="invalid-feedback">{{ field_errors.title[0] }}</div>
@@ -83,7 +83,7 @@
                 <option value="">— не назначен —</option>
                 {% for member in members %}
                   <option value="{{ member.id }}"
-                          {% if username == member.username %}selected{% endif %}>
+                          {% if assignee_id == member.id %}selected{% endif %}>
                     {{ member.username}}
                   </option>
                 {% endfor %}
