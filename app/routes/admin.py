@@ -63,6 +63,7 @@ def manage_user(
         request.session["flash_type"] = "success"
     return RedirectResponse(url="/admin/users", status_code=303)
 
+
 @router.post("/users/{u_id}/toggle-admin")
 def make_user_admin(
     request: Request,

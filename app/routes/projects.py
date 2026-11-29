@@ -294,7 +294,9 @@ def manage_member(
                     "user": user,
                     "project": project,
                     "members": project_service.get_project_members(db, project),
-                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "available_users": project_service.get_available_users(
+                        db, p_id, admin_service.get_all_users(db)
+                    ),
                     "field_errors": field_errors,
                     "user_search": user_search,
                     "user_search_delete": None,
@@ -310,13 +312,13 @@ def manage_member(
         form = MemberForm(member_id=target_user.id, role=role)
         if project_service.add_member(db, project, form):
             log_activity(
-            db,
-            project.id,
-            user.id,
-            "member_added",
-            "user",
-            target_user.id,
-            f"Пользователь {target_user.display_name} добавлен в проект",
+                db,
+                project.id,
+                user.id,
+                "member_added",
+                "user",
+                target_user.id,
+                f"Пользователь {target_user.display_name} добавлен в проект",
             )
             request.session["flash_message"] = "Пользователь успешно добавлен в проект"
             request.session["flash_type"] = "success"
@@ -332,7 +334,9 @@ def manage_member(
                     "user": user,
                     "project": project,
                     "members": project_service.get_project_members(db, project),
-                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "available_users": project_service.get_available_users(
+                        db, p_id, admin_service.get_all_users(db)
+                    ),
                     "field_errors": field_errors,
                     "user_search": user_search,
                     "user_search_delete": None,
@@ -358,7 +362,9 @@ def manage_member(
                     "user": user,
                     "project": project,
                     "members": project_service.get_project_members(db, project),
-                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "available_users": project_service.get_available_users(
+                        db, p_id, admin_service.get_all_users(db)
+                    ),
                     "field_errors": None,
                     "user_search": None,
                     "user_search_delete": user_search_delete,
@@ -374,9 +380,13 @@ def manage_member(
             return response
         target_user = search_service.search_user_by_username_or_email(db, user_search_delete)
         if not target_user:
-            field_errors = {"user_search_delete": "Пользователь не найден. Проверьте username или email."}
+            field_errors = {
+                "user_search_delete": "Пользователь не найден. Проверьте username или email."
+            }
             flash_type = "warning"
-            flask_message = f"Пользователь {user_search_delete} не найден. Проверьте username или email."
+            flask_message = (
+                f"Пользователь {user_search_delete} не найден. Проверьте username или email."
+            )
             csrf_token, signed_token = csrf_pair
             response = templates.TemplateResponse(
                 request,
@@ -385,7 +395,9 @@ def manage_member(
                     "user": user,
                     "project": project,
                     "members": project_service.get_project_members(db, project),
-                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "available_users": project_service.get_available_users(
+                        db, p_id, admin_service.get_all_users(db)
+                    ),
                     "field_errors": field_errors,
                     "user_search": None,
                     "user_search_delete": user_search_delete,
@@ -402,18 +414,20 @@ def manage_member(
         form = DeleteForm(member_id=target_user.id, project_id=project.id)
         if project_service.delete_member(db, form):
             log_activity(
-            db,
-            project.id,
-            user.id,
-            "member_deleted",
-            "user",
-            target_user.id,
-            f"Пользователь {target_user.display_name} удалён из проекта",
+                db,
+                project.id,
+                user.id,
+                "member_deleted",
+                "user",
+                target_user.id,
+                f"Пользователь {target_user.display_name} удалён из проекта",
             )
             request.session["flash_message"] = "Пользователь успешно удалён из проекта"
             request.session["flash_type"] = "success"
         else:
-            field_errors = {"user_search_delete": f"Пользователь {user_search_delete} не состоит в проекте"}
+            field_errors = {
+                "user_search_delete": f"Пользователь {user_search_delete} не состоит в проекте"
+            }
             flash_type = "warning"
             flask_message = f"Пользователь {user_search_delete} не состоит в проекте"
             csrf_token, signed_token = csrf_pair
@@ -424,7 +438,9 @@ def manage_member(
                     "user": user,
                     "project": project,
                     "members": project_service.get_project_members(db, project),
-                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "available_users": project_service.get_available_users(
+                        db, p_id, admin_service.get_all_users(db)
+                    ),
                     "field_errors": field_errors,
                     "user_search": None,
                     "removable_members": project.members,
@@ -460,7 +476,10 @@ def get_project_tasks(
     csrf_pair: tuple = Depends(get_csrf_pair),
 ):
     if sort_by not in ("created_at", "due_date", "priority", "title"):
-        sort_by = "created_at"
+        return RedirectResponse(
+            request.url.include_query_params(sort_by="created_at"),
+            status_code=303,
+        )
     csrf_token, signed_token = csrf_pair
     flash_message = request.session.pop("flash_message", None)
     flash_type = request.session.pop("flash_type", "success")
@@ -562,7 +581,7 @@ def create_task(
 ):
     assignee_id = int(assignee_id) if assignee_id else None
     if due_date != "" and not task_service.is_valid_date(due_date, "%Y-%m-%d"):
-        field_errors = {"due_date": ("Невалидный формат даты", )}
+        field_errors = {"due_date": ("Невалидный формат даты",)}
         csrf_token, signed_token = csrf_pair
         response = templates.TemplateResponse(
             request,
@@ -617,7 +636,7 @@ def create_task(
                 "priorities": Priority,
                 "csrf_token": csrf_token,
             },
-            status_code=400
+            status_code=400,
         )
         csrf_protect.set_csrf_cookie(signed_token, response)
         return response

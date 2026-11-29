@@ -127,7 +127,7 @@ def edit_task(
                 "members": available_members,
                 "csrf_token": csrf_token,
             },
-            status_code=400
+            status_code=400,
         )
         csrf_protect.set_csrf_cookie(signed_token, response)
         return response

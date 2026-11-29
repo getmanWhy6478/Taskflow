@@ -22,6 +22,3 @@ def change_password(db: Session, user: User, form: ChangePassword) -> None:
     db.commit()
     db.refresh(user)
     return
-
-def check_uniqueness(db: Session, name: str) -> bool:
-    return name in db.scalars(select(User.display_name))

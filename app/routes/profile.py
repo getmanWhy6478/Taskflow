@@ -58,22 +58,6 @@ def change_name_or_password(
     if action == "change_name":
         try:
             form = ChangeUser(username=new_name)
-            if profile_services.check_uniqueness(db, form.username):
-                field_errors = {"display_name": ("Это имя уже использовано",)}
-                csrf_token, signed_token = csrf_pair
-                response = templates.TemplateResponse(
-                    request,
-                    "profile.html",
-                    {
-                        "user": user,
-                        "field_errors": field_errors,
-                        "password_errors": None,
-                        "new_name": new_name,
-                        "csrf_token": csrf_token,
-                    },
-                )
-                csrf_protect.set_csrf_cookie(signed_token, response)
-                return response
         except ValidationError as e:
             field_errors = {}
             for error in e.errors():
