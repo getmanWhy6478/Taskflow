@@ -163,6 +163,7 @@ def get_project_by_id(
             "flash_message": flash_message,
             "activities": activities,
             "csrf_token": csrf_token,
+            "removable_members": project.members,
         },
     )
     csrf_protect.set_csrf_cookie(signed_token, response)
@@ -345,6 +346,32 @@ def manage_member(
             csrf_protect.set_csrf_cookie(signed_token, response)
             return response
     elif action == "remove":
+        removable_members = project.members
+        if len(removable_members) <= 1:
+            flash_type = "warning"
+            flask_message = f"Нельзя удалить пользователя, если он единственный"
+            csrf_token, signed_token = csrf_pair
+            response = templates.TemplateResponse(
+                request,
+                "projects/detail.html",
+                {
+                    "user": user,
+                    "project": project,
+                    "members": project_service.get_project_members(db, project),
+                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "field_errors": None,
+                    "user_search": None,
+                    "user_search_delete": user_search_delete,
+                    "role": role,
+                    "removable_members": removable_members,
+                    "csrf_token": csrf_token,
+                    "flash_message": flask_message,
+                    "flash_type": flash_type,
+                },
+                status_code=400,
+            )
+            csrf_protect.set_csrf_cookie(signed_token, response)
+            return response
         target_user = search_service.search_user_by_username_or_email(db, user_search_delete)
         if not target_user:
             field_errors = {"user_search_delete": "Пользователь не найден. Проверьте username или email."}
@@ -363,6 +390,7 @@ def manage_member(
                     "user_search": None,
                     "user_search_delete": user_search_delete,
                     "role": role,
+                    "removable_members": project.members,
                     "csrf_token": csrf_token,
                     "flash_message": flask_message,
                     "flash_type": flash_type,
@@ -399,6 +427,7 @@ def manage_member(
                     "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
                     "field_errors": field_errors,
                     "user_search": None,
+                    "removable_members": project.members,
                     "user_search_delete": user_search_delete,
                     "role": role,
                     "csrf_token": csrf_token,
@@ -430,6 +459,8 @@ def get_project_tasks(
     csrf_protect: CsrfProtect = Depends(),
     csrf_pair: tuple = Depends(get_csrf_pair),
 ):
+    if sort_by not in ("created_at", "due_date", "priority", "title"):
+        sort_by = "created_at"
     csrf_token, signed_token = csrf_pair
     flash_message = request.session.pop("flash_message", None)
     flash_type = request.session.pop("flash_type", "success")

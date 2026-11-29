@@ -11,13 +11,6 @@
 
 {% set is_owner = (user.id == project.owner_id) %}
 
-{% set removable_members = [] %}
-{% for m in project.members %}
-  {% if m.id != project.owner_id %}
-    {% set _ = removable_members.append(m) %}
-  {% endif %}
-{% endfor %}
-
 <div class="d-flex justify-content-between align-items-start mb-4">
   <div class="flex-grow-1" style="min-width: 0;">
     <h1 class="h3 mb-1 text-truncate" title="{{ project.name }}">{{ project.name }}</h1>

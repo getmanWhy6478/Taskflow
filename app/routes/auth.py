@@ -88,7 +88,7 @@ def register_user(
     auth_services.add_user(form, db, hashed_password)
     request.session["flash_message"] = "Пользователь зарегестрирован"
     request.session["flash_type"] = "success"
-    return RedirectResponse("/login", status_code=303)
+    return RedirectResponse("/auth/login", status_code=303)
 
 
 @router.get("/login")
