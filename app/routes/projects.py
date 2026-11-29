@@ -27,6 +27,7 @@ from app.services import admin_services as admin_service
 from app.services import permission_services as permission_service
 from app.services import project_services as project_service
 from app.services import task_services as task_service
+from app.services import search_services as search_service
 from app.services.activity_services import log_activity
 from app.templates.templates import templates
 
@@ -162,6 +163,7 @@ def get_project_by_id(
             "flash_message": flash_message,
             "activities": activities,
             "csrf_token": csrf_token,
+            "removable_members": project.members,
         },
     )
     csrf_protect.set_csrf_cookie(signed_token, response)
@@ -265,44 +267,177 @@ def delete_project(
 def manage_member(
     request: Request,
     p_id: int,
-    member_id: int = Form(...),
+    user_search: str = Form(""),
+    user_search_delete: str = Form(""),
     role: str = Form(""),
     db: Session = Depends(get_db),
     user: User = Depends(require_user),
     action: str = Form(""),
     project: Project = Depends(get_project_with_access),
     _: None = Depends(validate_csrf_token),
+    csrf_protect: CsrfProtect = Depends(),
+    csrf_pair: tuple = Depends(get_csrf_pair),
 ):
     if not permission_service.can_edit_project(user, project):
         raise HTTPException(status_code=403, detail="Нет прав")
     if action == "add":
-        form = MemberForm(member_id=member_id, role=role)
-        project_service.add_member(db, project, form)
-        log_activity(
+        target_user = search_service.search_user_by_username_or_email(db, user_search)
+        if not target_user:
+            field_errors = {"user_search": "Пользователь не найден. Проверьте username или email."}
+            flash_type = "warning"
+            flask_message = f"Пользователь {user_search} не найден. Проверьте username или email."
+            csrf_token, signed_token = csrf_pair
+            response = templates.TemplateResponse(
+                request,
+                "projects/detail.html",
+                {
+                    "user": user,
+                    "project": project,
+                    "members": project_service.get_project_members(db, project),
+                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "field_errors": field_errors,
+                    "user_search": user_search,
+                    "user_search_delete": None,
+                    "role": role,
+                    "csrf_token": csrf_token,
+                    "flash_message": flask_message,
+                    "flash_type": flash_type,
+                },
+                status_code=400,
+            )
+            csrf_protect.set_csrf_cookie(signed_token, response)
+            return response
+        form = MemberForm(member_id=target_user.id, role=role)
+        if project_service.add_member(db, project, form):
+            log_activity(
             db,
             project.id,
             user.id,
             "member_added",
             "user",
-            member_id,
-            f"Пользователь {db.get(User, member_id).display_name} добавлен в проект",
-        )
-        request.session["flash_message"] = "Пользователь успешно добавлен в проект"
-        request.session["flash_type"] = "success"
+            target_user.id,
+            f"Пользователь {target_user.display_name} добавлен в проект",
+            )
+            request.session["flash_message"] = "Пользователь успешно добавлен в проект"
+            request.session["flash_type"] = "success"
+        else:
+            field_errors = {"user_search": f"Пользователь {user_search} уже состоит в проекте"}
+            flash_type = "warning"
+            flask_message = f"Пользователь {user_search} уже состоит в проекте"
+            csrf_token, signed_token = csrf_pair
+            response = templates.TemplateResponse(
+                request,
+                "projects/detail.html",
+                {
+                    "user": user,
+                    "project": project,
+                    "members": project_service.get_project_members(db, project),
+                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "field_errors": field_errors,
+                    "user_search": user_search,
+                    "user_search_delete": None,
+                    "role": role,
+                    "csrf_token": csrf_token,
+                    "flash_message": flask_message,
+                    "flash_type": flash_type,
+                },
+                status_code=400,
+            )
+            csrf_protect.set_csrf_cookie(signed_token, response)
+            return response
     elif action == "remove":
-        form = DeleteForm(member_id=member_id, project_id=project.id)
-        project_service.delete_member(db, form)
-        log_activity(
+        removable_members = project.members
+        if len(removable_members) <= 1:
+            flash_type = "warning"
+            flask_message = f"Нельзя удалить пользователя, если он единственный"
+            csrf_token, signed_token = csrf_pair
+            response = templates.TemplateResponse(
+                request,
+                "projects/detail.html",
+                {
+                    "user": user,
+                    "project": project,
+                    "members": project_service.get_project_members(db, project),
+                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "field_errors": None,
+                    "user_search": None,
+                    "user_search_delete": user_search_delete,
+                    "role": role,
+                    "removable_members": removable_members,
+                    "csrf_token": csrf_token,
+                    "flash_message": flask_message,
+                    "flash_type": flash_type,
+                },
+                status_code=400,
+            )
+            csrf_protect.set_csrf_cookie(signed_token, response)
+            return response
+        target_user = search_service.search_user_by_username_or_email(db, user_search_delete)
+        if not target_user:
+            field_errors = {"user_search_delete": "Пользователь не найден. Проверьте username или email."}
+            flash_type = "warning"
+            flask_message = f"Пользователь {user_search_delete} не найден. Проверьте username или email."
+            csrf_token, signed_token = csrf_pair
+            response = templates.TemplateResponse(
+                request,
+                "projects/detail.html",
+                {
+                    "user": user,
+                    "project": project,
+                    "members": project_service.get_project_members(db, project),
+                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "field_errors": field_errors,
+                    "user_search": None,
+                    "user_search_delete": user_search_delete,
+                    "role": role,
+                    "removable_members": project.members,
+                    "csrf_token": csrf_token,
+                    "flash_message": flask_message,
+                    "flash_type": flash_type,
+                },
+                status_code=400,
+            )
+            csrf_protect.set_csrf_cookie(signed_token, response)
+            return response
+        form = DeleteForm(member_id=target_user.id, project_id=project.id)
+        if project_service.delete_member(db, form):
+            log_activity(
             db,
             project.id,
             user.id,
             "member_deleted",
             "user",
-            member_id,
-            f"Пользователь {db.get(User, member_id).display_name} удалён из проекта",
-        )
-        request.session["flash_message"] = "Пользователь успешно удалён из проекта"
-        request.session["flash_type"] = "success"
+            target_user.id,
+            f"Пользователь {target_user.display_name} удалён из проекта",
+            )
+            request.session["flash_message"] = "Пользователь успешно удалён из проекта"
+            request.session["flash_type"] = "success"
+        else:
+            field_errors = {"user_search_delete": f"Пользователь {user_search_delete} не состоит в проекте"}
+            flash_type = "warning"
+            flask_message = f"Пользователь {user_search_delete} не состоит в проекте"
+            csrf_token, signed_token = csrf_pair
+            response = templates.TemplateResponse(
+                request,
+                "projects/detail.html",
+                {
+                    "user": user,
+                    "project": project,
+                    "members": project_service.get_project_members(db, project),
+                    "available_users": project_service.get_available_users(db, p_id, admin_service.get_all_users(db)),
+                    "field_errors": field_errors,
+                    "user_search": None,
+                    "removable_members": project.members,
+                    "user_search_delete": user_search_delete,
+                    "role": role,
+                    "csrf_token": csrf_token,
+                    "flash_message": flask_message,
+                    "flash_type": flash_type,
+                },
+                status_code=400,
+            )
+            csrf_protect.set_csrf_cookie(signed_token, response)
+            return response
     response = RedirectResponse(f"/projects/{p_id}", status_code=303)
     return response
 
@@ -324,6 +459,8 @@ def get_project_tasks(
     csrf_protect: CsrfProtect = Depends(),
     csrf_pair: tuple = Depends(get_csrf_pair),
 ):
+    if sort_by not in ("created_at", "due_date", "priority", "title"):
+        sort_by = "created_at"
     csrf_token, signed_token = csrf_pair
     flash_message = request.session.pop("flash_message", None)
     flash_type = request.session.pop("flash_type", "success")

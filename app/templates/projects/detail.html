@@ -11,13 +11,6 @@
 
 {% set is_owner = (user.id == project.owner_id) %}
 
-{% set removable_members = [] %}
-{% for m in project.members %}
-  {% if m.id != project.owner_id %}
-    {% set _ = removable_members.append(m) %}
-  {% endif %}
-{% endfor %}
-
 <div class="d-flex justify-content-between align-items-start mb-4">
   <div class="flex-grow-1" style="min-width: 0;">
     <h1 class="h3 mb-1 text-truncate" title="{{ project.name }}">{{ project.name }}</h1>
@@ -197,19 +190,26 @@
         <div class="modal-body">
           {% if available_users %}
             <div class="mb-3">
-              <label for="member_id" class="form-label">Выберите пользователя</label>
-              <select class="form-select" id="member_id" name="member_id" required>
-                <option value="">— выберите —</option>
-                {% for u in available_users %}
-                  <option value="{{ u.id }}">
-                    {{ u.display_name or u.username }} (@{{ u.username }})
-                  </option>
-                {% endfor %}
-              </select>
-              <div class="form-text">
-                Пользователи, уже состоящие в проекте, не отображаются.
+            <label for="user_search" class="form-label">Имя пользователя или email</label>
+            <input type="text"
+                   class="form-control {% if field_errors and 'user_search' in field_errors %}is-invalid{% endif %}"
+                   id="user_search"
+                   name="user_search"
+                   value="{{ user_search or '' }}"
+                   placeholder="Введите username или email"
+                   required
+                   autocomplete="off">
+
+            {% if field_errors and 'user_search' in field_errors %}
+              <div class="invalid-feedback">
+                {{ field_errors['user_search'] }}
               </div>
+            {% endif %}
+
+            <div class="form-text">
+              Введите имя пользователя или email.
             </div>
+          </div>
 
             <div class="mb-3">
               <label for="role" class="form-label">Роль в проекте</label>
@@ -257,16 +257,26 @@
         <div class="modal-body">
           {% if removable_members %}
             <div class="mb-3">
-              <label for="remove_member_id" class="form-label">Выберите участника для удаления</label>
-              <select class="form-select" id="remove_member_id" name="member_id" required>
-                <option value="">— выберите —</option>
-                {% for m in removable_members %}
-                  <option value="{{ m.id }}">
-                    {{ m.display_name or m.username }} (@{{ m.username }})
-                    {% if m.role == 'admin' %}— Админ{% endif %}
-                  </option>
-                {% endfor %}
-              </select>
+            <label for="user_search_delete" class="form-label">Имя пользователя или email</label>
+            <input type="text"
+                   class="form-control {% if field_errors and 'user_search_delete' in field_errors %}is-invalid{% endif %}"
+                   id="user_search_delete"
+                   name="user_search_delete"
+                   value="{{ user_search_delete or '' }}"
+                   placeholder="Введите username или email"
+                   required
+                   autocomplete="off">
+
+            {% if field_errors and 'user_search_delete' in field_errors %}
+              <div class="invalid-feedback">
+                {{ field_errors['user_search_delete'] }}
+              </div>
+            {% endif %}
+
+            <div class="form-text">
+              Введите имя пользователя или email.
+            </div>
+          </div>
               <div class="form-text">
                 Владелец проекта не может быть удалён.
               </div>
@@ -277,7 +287,6 @@
               Вы — единственный участник проекта. Удалить никого нельзя.
             </div>
           {% endif %}
-        </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
           {% if removable_members %}

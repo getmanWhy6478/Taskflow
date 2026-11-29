@@ -88,7 +88,7 @@
                 <option value="">— не назначен —</option>
                 {% for member in members %}
                   <option value="{{ member.id }}"
-                          {% if username == member.username %}selected{% endif %}>
+                          {% if task.assignee_id == member.id %}selected{% endif %}>
                     {{ member.username}}
                   </option>
                 {% endfor %}
