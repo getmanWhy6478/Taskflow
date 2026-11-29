@@ -100,6 +100,6 @@ def http_exception_handler(request: Request, exc: HTTPException):
 def auth_required_handler(request: Request, exc: AuthRequiredException):
     encoded_next = quote(exc.next_page, safe="")
     return RedirectResponse(
-        f"/login?next_page={encoded_next}",
+        f"/auth/login?next_page={encoded_next}",
         status_code=303,
     )
