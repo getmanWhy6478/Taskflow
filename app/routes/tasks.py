@@ -15,7 +15,6 @@ from app.dependencies import (
     require_user,
     validate_csrf_token,
 )
-from app.forms import project
 from app.forms.comment import CommentForm
 from app.forms.tasks import TaskForm
 from app.models import Priority, Task, User

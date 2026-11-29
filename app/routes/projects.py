@@ -26,8 +26,8 @@ from app.models import Priority, Project, Status, User
 from app.services import admin_services as admin_service
 from app.services import permission_services as permission_service
 from app.services import project_services as project_service
-from app.services import task_services as task_service
 from app.services import search_services as search_service
+from app.services import task_services as task_service
 from app.services.activity_services import log_activity
 from app.templates.templates import templates
 
@@ -353,7 +353,7 @@ def manage_member(
         removable_members = project.members
         if len(removable_members) <= 1:
             flash_type = "warning"
-            flask_message = f"Нельзя удалить пользователя, если он единственный"
+            flask_message = "Нельзя удалить пользователя, если он единственный"
             csrf_token, signed_token = csrf_pair
             response = templates.TemplateResponse(
                 request,
