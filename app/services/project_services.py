@@ -33,12 +33,19 @@ def delete_project(db: Session, project: Project) -> None:
     return
 
 
-def add_member(db: Session, project: Project, form: MemberForm) -> None:
+def add_member(db: Session, project: Project, form: MemberForm) -> bool:
+    project_member = db.scalar(
+        select(ProjectsMember).where(
+            ProjectsMember.user_id == form.member_id, ProjectsMember.project_id == project.id
+        )
+    )
+    if project_member is not None:
+        return False
     project_member = ProjectsMember(user_id=form.member_id, project_id=project.id, role=form.role)
     db.add(project_member)
     db.commit()
     db.refresh(project_member)
-    return
+    return True
 
 
 def get_all_projects(db: Session, user: User) -> list[Project]:
@@ -122,15 +129,17 @@ def get_available_users(db: Session, p_id: int, users: list[User]) -> list[User]
     return users_not_in_project
 
 
-def delete_member(db: Session, form: DeleteForm) -> None:
+def delete_member(db: Session, form: DeleteForm) -> bool:
     project_member = db.scalar(
         select(ProjectsMember).where(
             ProjectsMember.user_id == form.member_id, ProjectsMember.project_id == form.project_id
         )
     )
+    if project_member is None:
+        return False
     db.delete(project_member)
     db.commit()
-    return
+    return True
 
 
 def get_activities(db: Session, project: Project) -> list[ActivityLog]:
