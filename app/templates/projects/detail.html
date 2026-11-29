@@ -264,24 +264,24 @@
         <div class="modal-body">
           {% if removable_members %}
             <div class="mb-3">
-            <label for="user_search" class="form-label">Имя пользователя или email</label>
+            <label for="user_search_delete" class="form-label">Имя пользователя или email</label>
             <input type="text"
-                   class="form-control {% if field_errors and 'user_search' in field_errors %}is-invalid{% endif %}"
+                   class="form-control {% if field_errors and 'user_search_delete' in field_errors %}is-invalid{% endif %}"
                    id="user_search_delete"
-                   name="user_search"
-                   value="{{ user_search or '' }}"
+                   name="user_search_delete"
+                   value="{{ user_search_delete or '' }}"
                    placeholder="Введите username или email"
                    required
                    autocomplete="off">
 
-            {% if field_errors and 'user_search' in field_errors %}
+            {% if field_errors and 'user_search_delete' in field_errors %}
               <div class="invalid-feedback">
-                {{ field_errors['user_search'] }}
+                {{ field_errors['user_search_delete'] }}
               </div>
             {% endif %}
 
             <div class="form-text">
-              Введите точное имя пользователя (username) или email.
+              Введите имя пользователя или email.
             </div>
           </div>
               <div class="form-text">
