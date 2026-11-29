@@ -38,6 +38,7 @@ class TestBanUser:
 
         response = client.post(
             f"/admin/users/{target.id}/toggle-active",
+            data={"action": "ban"},
             follow_redirects=False,
         )
         assert response.status_code == 303
@@ -53,6 +54,7 @@ class TestBanUser:
 
         response = client.post(
             f"/admin/users/{admin.id}/toggle-active",
+            data={"action": "ban"},
             follow_redirects=False,
         )
         assert response.status_code == 400
@@ -87,7 +89,8 @@ class TestUnbanUser:
         client.post("/auth/login", data={"username": "admin", "password": "testpass123"})
 
         response = client.post(
-            f"/admin/users/{target.id}/toggle-active/unblock",
+            f"/admin/users/{target.id}/toggle-active",
+            data={"action": "unban"},
             follow_redirects=False,
         )
         assert response.status_code == 303
@@ -100,7 +103,7 @@ class TestUnbanUser:
         target = create_user("target", is_banned=True)
 
         response = client.post(
-            f"/admin/users/{target.id}/toggle-active/unblock",
+            f"/admin/users/{target.id}/toggle-active",
             follow_redirects=False,
         )
         assert response.status_code == 303

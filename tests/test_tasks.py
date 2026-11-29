@@ -90,7 +90,9 @@ class TestTaskUpdate:
         )
         task = db_session.scalar(select(Task).where(Task.title == "test task"))
         response = client.post(
-            f"/tasks/{task.id}/status", data={"status": Status.IN_WORK.value}, follow_redirects=False
+            f"/tasks/{task.id}/status",
+            data={"status": Status.IN_WORK.value},
+            follow_redirects=False,
         )
         assert response.status_code == 303
 

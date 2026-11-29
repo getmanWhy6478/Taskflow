@@ -37,7 +37,15 @@ app.add_middleware(
 
 @app.exception_handler(CsrfProtectError)
 def csrf_validation_error(request: Request, exc: CsrfProtectError):
-    return HTTPException(status_code=400, detail={"detail": "CSRF token mismatch"})
+    return templates.TemplateResponse(
+        request,
+        "errors/403.html",
+        {
+            "user": request.session.get("user"),
+            "detail": "CSRF validation error",
+        },
+        status_code=403,
+    )
 
 
 app.include_router(auth_router)

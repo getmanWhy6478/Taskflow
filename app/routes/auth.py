@@ -39,9 +39,9 @@ def register_page(
 def register_user(
     request: Request,
     username: str = Form(...),
-    email: str = Form(...),
+    email: str = Form(""),
     password: str = Form(...),
-    display_name: str = Form(...),
+    display_name: str = Form(""),
     db: Session = Depends(get_db),
     _: None = Depends(validate_csrf_token),
     csrf_protect: CsrfProtect = Depends(),

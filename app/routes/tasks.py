@@ -15,7 +15,6 @@ from app.dependencies import (
     require_user,
     validate_csrf_token,
 )
-from app.forms import project
 from app.forms.comment import CommentForm
 from app.forms.tasks import TaskForm
 from app.models import Priority, Task, User
@@ -127,7 +126,7 @@ def edit_task(
                 "members": available_members,
                 "csrf_token": csrf_token,
             },
-            status_code=400
+            status_code=400,
         )
         csrf_protect.set_csrf_cookie(signed_token, response)
         return response

@@ -1,5 +1,5 @@
-import string
 import random
+import string
 
 import pytest
 from fastapi.testclient import TestClient
@@ -87,9 +87,11 @@ def client(db_session):
 
     app.dependency_overrides.clear()
 
+
 def generate_random_string(length):
     characters = string.ascii_letters + string.digits
-    return ''.join(random.choices(characters, k=length))
+    return "".join(random.choices(characters, k=length))
+
 
 @pytest.fixture
 def create_user(db_session: Session):

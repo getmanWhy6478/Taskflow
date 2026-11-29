@@ -17,10 +17,10 @@
 
 ## Стек технологий
 
-- **Backend:** Python 3.10+, FastAPI, SQLAlchemy 2.0
+- **Backend:** Python 3.12+, FastAPI, SQLAlchemy 2.0
 - **Frontend:** Jinja2 Templates, HTML5, CSS3, Bootstrap 5
 - **База данных:** SQLite (для разработки/тестов), поддержка PostgreSQL
-- **Безопасность:** Passlib (bcrypt), itsdangerous (подпись сессий)
+- **Безопасность:** pwdlib/argon2, itsdangerous (подпись сессий)
 - **Тестирование:** Pytest, HTTPX, Pytest-Cov
 
 ## Переменные окружения
@@ -57,3 +57,18 @@ docker-compose up --build
 
 Готово!
 
+## Команды для линтера и запуска тестов
+
+### Линтер
+
+ruff format --check . (Проверка форматирования без его изменения)
+
+ruff format . (Непосредственно форматирование)
+
+ruff check .  (Для проверки кода на соответствие правилам качества)
+
+ruff check --fix . (Изменяет код для соответствия правилам качества, где это безопасно)
+
+### Запуск тестов
+
+pytest tests/ (или  pytest --cov=app tests/, если необходимо покрытие)
