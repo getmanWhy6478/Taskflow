@@ -48,7 +48,7 @@ git clone https://github.com/GetmanWhy6478/Taskflow.git
 docker-compose up --build
 
 Эта команда:
-- Скачает базовые образы Python 3.12 и PostgreSQL 15
+- Скачает базовые образы Python 3.12 и PostgreSQL 16
 - Установит все зависимости из pyproject.toml
 - Создаст и настроит базу данных PostgreSQL
 - Запустит приложение на порту 8000
