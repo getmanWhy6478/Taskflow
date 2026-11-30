@@ -219,6 +219,7 @@ def edit_project(
             request,
             "projects/edit.html",
             {
+                "project": project,
                 "user": user,
                 "name": name,
                 "description": description,
@@ -280,6 +281,7 @@ def manage_member(
 ):
     if not permission_service.can_edit_project(user, project):
         raise HTTPException(status_code=403, detail="Нет прав")
+    activities = project_service.get_activities(db, project)
     if action == "add":
         target_user = search_service.search_user_by_username_or_email(db, user_search)
         if not target_user:
@@ -301,6 +303,7 @@ def manage_member(
                     "user_search": user_search,
                     "user_search_delete": None,
                     "role": role,
+                    "activities": activities,
                     "removable_members": project.members,
                     "csrf_token": csrf_token,
                     "flash_message": flask_message,
@@ -340,6 +343,7 @@ def manage_member(
                     ),
                     "field_errors": field_errors,
                     "removable_members": project.members,
+                    "activities": activities,
                     "user_search": user_search,
                     "user_search_delete": None,
                     "role": role,
@@ -370,6 +374,7 @@ def manage_member(
                     "field_errors": None,
                     "user_search": None,
                     "user_search_delete": user_search_delete,
+                    "activities": activities,
                     "role": role,
                     "removable_members": removable_members,
                     "csrf_token": csrf_token,
@@ -403,6 +408,7 @@ def manage_member(
                     "field_errors": field_errors,
                     "user_search": None,
                     "user_search_delete": user_search_delete,
+                    "activities": activities,
                     "role": role,
                     "removable_members": project.members,
                     "csrf_token": csrf_token,
@@ -447,6 +453,7 @@ def manage_member(
                     "user_search": None,
                     "removable_members": project.members,
                     "user_search_delete": user_search_delete,
+                    "activities": activities,
                     "role": role,
                     "csrf_token": csrf_token,
                     "flash_message": flask_message,
