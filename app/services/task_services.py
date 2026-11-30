@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import asc, desc, select
+from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from app.forms.tasks import TaskForm
