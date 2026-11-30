@@ -69,7 +69,7 @@ def get_users_tasks(db: Session, user: User) -> list[Task]:
 
 
 def get_tasks_comments(db: Session, task: Task) -> list[Comment]:
-    comments = select(Comment).where(Comment.task_id == task.id).order_by(asc(Comment.created_at))
+    comments = select(Comment).where(Comment.task_id == task.id).order_by(desc(Comment.created_at))
     return list(db.scalars(comments))
 
 
